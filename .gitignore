@@ -1,4 +1,15 @@
-data/
-venv/
+# Data (download instructions in README.md)
 data/
 *.csv
+
+# Python virtual environments
+fraud-3nv/
+venv/
+.venv/
+
+# Python and Jupyter caches
+__pycache__/
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
