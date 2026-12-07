@@ -37,6 +37,12 @@ Performance did not drop under the time-based split, which reflects how consiste
 - **Accuracy is misleading.** A model that labels every transaction as legitimate is 99.7% accurate, so models are compared on recall, precision and F1-score.
 - **Fraud happens around the clock, legitimate activity does not.** At night (03:00–06:59) the fraud rate rises to between 40% and 58%.
 
+![Transactions and fraud rate by hour of day](images/fraud_by_hour.png)
+
+- **The fraud rate rises sharply for large amounts**, from below 1% under 1 million to about 5% at 10 million or more (TRANSFER and CASH_OUT only).
+
+![Fraud rate by amount range](images/fraud_rate_by_amount.png)
+
 ## Limitations
 
 - **Simulated data.** PaySim's fraudsters always take the whole balance, which makes near-perfect detection possible. Real fraud is far less predictable, so these scores should not be expected on real data.
