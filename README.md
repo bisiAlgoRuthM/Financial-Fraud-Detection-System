@@ -16,6 +16,19 @@ On a held-out test set of 554,082 transactions containing 1,643 frauds:
 
 The random forest caught 30 of the 36 frauds that the rule missed, without raising a single false alarm. Even without the strongest engineered feature, it learned the fraud pattern from the other engineered features.
 
+### Time-based split and model comparison
+
+A more realistic evaluation trains on days 1–17 and tests on days 18–31 (154,587 transactions, 3,624 frauds), where the fraud rate is 13 times higher than in training:
+
+| Model | Caught | Missed | False alarms | Recall | Precision | F1-score |
+|---|---|---|---|---|---|---|
+| Baseline rule | 3,536 | 88 | 0 | 97.57% | 100% | 0.9877 |
+| Logistic regression | 3,616 | 8 | 0 | 99.78% | 100% | 0.9989 |
+| **Random forest** | **3,623** | **1** | **0** | **99.97%** | **100%** | **0.9999** |
+| XGBoost | 3,621 | 3 | 2 | 99.92% | 99.94% | 0.9993 |
+
+Performance did not drop under the time-based split, which reflects how consistently the simulated fraudsters behave. Even logistic regression reached 99.78% recall, because the engineered features make fraud easy to separate. Adjusting XGBoost's decision threshold showed the trade-off between missed frauds and false alarms (PR-AUC 0.9997), with about 0.7 giving the best balance.
+
 ## Key findings
 
 - **Fraud only occurs in TRANSFER and CASH_OUT transactions.** CASH_IN, DEBIT and PAYMENT contain no fraud.
@@ -27,7 +40,8 @@ The random forest caught 30 of the 36 frauds that the rule missed, without raisi
 ## Limitations
 
 - **Simulated data.** PaySim's fraudsters always take the whole balance, which makes near-perfect detection possible. Real fraud is far less predictable, so these scores should not be expected on real data.
-- **Random train/test split.** In `02_modeling.ipynb`, transactions from the whole month appear in both the training and test sets, which can make results slightly optimistic. `03_improvements.ipynb` addresses this with a time-based split.
+- **Random train/test split.** In `02_modeling.ipynb`, transactions from the whole month appear in both the training and test sets. `03_improvements.ipynb` addresses this with a time-based split.
+- **Default model settings.** The models were not tuned, which would matter more on real data.
 
 ## Project structure
 
@@ -35,7 +49,7 @@ The random forest caught 30 of the 36 frauds that the rule missed, without raisi
 |---|---|
 | [`01_eda.ipynb`](01_eda.ipynb) | Exploratory data analysis: data quality, fraud distribution, transaction types, amounts, account balances, correlation |
 | [`02_modeling.ipynb`](02_modeling.ipynb) | Feature engineering, train/test split, baseline rule, random forest models, evaluation and conclusion |
-| [`03_improvements.ipynb`](03_improvements.ipynb) | **In progress.** Time-based split (done), model comparison with logistic regression and XGBoost, and decision threshold tuning |
+| [`03_improvements.ipynb`](03_improvements.ipynb) | Time-based split, comparison of logistic regression, random forest and XGBoost, and decision threshold analysis |
 
 ## How to run
 
@@ -58,6 +72,10 @@ pip install -r requirements.txt
 ```
 
 **3. Run the notebooks** in order, in VS Code or Jupyter, using the `fraud-3nv` environment as the kernel. Loading the data needs about 2–3 GB of memory, and training each random forest takes about a minute.
+
+## Next step
+
+Apply the same approach to real transaction data, such as the Kaggle Credit Card Fraud Detection or IEEE-CIS Fraud Detection datasets, where fraud patterns are less predictable.
 
 ## Tools
 
